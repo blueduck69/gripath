@@ -1,0 +1,14 @@
+node_modules/
+out/
+.astro/
+cache/
+/freebuff-sites-build/
+/.open-next/
+/.wrangler/
+.DS_Store
+.env*.local
+npm-debug.log*
+
+# Local QA screenshots
+*.png
+shots/

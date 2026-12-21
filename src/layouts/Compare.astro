@@ -1,0 +1,50 @@
+---
+import "../styles/global.css";
+import head from "../partials/compare-head.html?raw";
+import footer from "../partials/footer.html?raw";
+
+const { title, description, canonical, jsonld } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#F3F8F5" />
+    <title>{title}</title>
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap"
+    />
+    <script is:inline>
+      (function () {
+        try {
+          if (localStorage.getItem("gp-theme") === "dark") {
+            document.documentElement.setAttribute("data-theme", "dark");
+          }
+        } catch (e) {}
+      })();
+    </script>
+    {jsonld && <script type="application/ld+json" set:html={jsonld} />}
+  </head>
+  <body>
+    <a class="skip" href="#cmpMain">Skip to content</a>
+    <main id="cmpMain">
+      <Fragment set:html={head} />
+      <slot />
+    </main>
+    <Fragment set:html={footer} />
+
+    <script is:inline src="/icons.js"></script>
+    <script is:inline src="/compare.js"></script>
+  </body>
+</html>

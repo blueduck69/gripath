@@ -1,0 +1,37 @@
+---
+import Compare from "../../../layouts/Compare.astro";
+import { buildCompareData, POPULAR } from "../../../data/roadmaps.mjs";
+import { loadCompareLib } from "../../../data/compare-lib.mjs";
+
+const GPC = loadCompareLib();
+const D = buildCompareData();
+
+export function getStaticPaths() {
+  return POPULAR.map(([a, b]) => ({ params: { pair: a + "-vs-" + b } }));
+}
+
+const { pair } = Astro.params;
+const ids = D.roadmaps.map((r) => r.id);
+let idA = "", idB = "";
+const first = ids.filter((id) => pair.startsWith(id + "-vs-")).sort((x, y) => y.length - x.length)[0];
+if (first) {
+  const second = pair.slice(first.length + 4);
+  if (ids.includes(second)) { idA = first; idB = second; }
+}
+const page = GPC.pairPage(D, idA, idB, "USD");
+if (!page) throw new Error("Unknown comparison pair: " + pair);
+const canonical = `https://gripath-6u19e8.freebuff.site/tools/compare/${pair}`;
+const jsonld = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: page.faq.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
+  })),
+});
+---
+
+<Compare title={page.title} description={page.desc} canonical={canonical} jsonld={jsonld}>
+  <div id="cmpPair" data-a={idA} data-b={idB} set:html={page.html} />
+</Compare>
