@@ -259,6 +259,10 @@ textarea.search { resize: vertical; margin-bottom: 10px; }
 :root[data-theme="dark"] .cmp-badge.hi { background: #14382b; color: #8ff2cd; border: 1px solid #2f6f57; }
 :root[data-theme="dark"] .cmp-badge.lo { background: #1a2f3b; color: #cfe3ef; border: 1px solid #35566b; }
 :root[data-theme="dark"] .cmp-badge.mid { background: #3a2f10; color: #ffd978; border: 1px solid #7a5e1c; }
+:root[data-theme="dark"] .cat.on { background: #10B981; color: #052E16; border-color: #10B981; }
+:root[data-theme="dark"] .card, :root[data-theme="dark"] .find { border-color: rgba(255, 255, 255, 0.1); }
+:root[data-theme="dark"] .card:hover { border-color: color-mix(in srgb, var(--accent) 55%, rgba(255, 255, 255, 0.1)); }
+:root[data-theme="dark"] .find:hover { border-color: var(--accent); }
 .foot { color: var(--muted); font-size: .85rem; margin-top: 32px; }
 
 /* "Find my path" callout */
@@ -273,10 +277,15 @@ textarea.search { resize: vertical; margin-bottom: 10px; }
   overflow: visible;
   text-align: left;
 }
-.findrow { display: grid; gap: 12px; margin: 26px 0 14px; align-items: stretch; }
-.findside { min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+.hero { display: grid; gap: 20px; margin: 0; }
+.hero-main { min-width: 0; }
+.hero .find { margin-top: 26px; }
+.findside { min-width: 0; display: flex; flex-direction: column; justify-content: center; margin-top: 4px; }
 .findside .search { margin-bottom: 8px; }
+#list > .sec:first-child { margin-top: 22px; }
 .find .cardgo { margin-top: 12px; }
+:root[data-theme="dark"] .find .cardgo { color: #34D399; }
+:root[data-theme="dark"] .find:hover .cardgo, :root[data-theme="dark"] .find:focus-visible .cardgo { color: #6EE7B7; }
 .cardgo { display: inline-block; margin-top: 12px; color: var(--cta); font-weight: 700; font-size: .9rem; }
 .card:hover .cardgo, .card:focus-visible .cardgo { color: var(--cta-hover); text-decoration: underline; }
 .cardmeta { font-weight: 600; }
@@ -595,13 +604,14 @@ textarea.search { resize: vertical; margin-bottom: 10px; }
 @media (min-width: 900px) {
   main { padding: 0 28px 120px; }
   .chips { margin: 16px 0 0; padding: 2px 2px 6px; }
-  #app > h1 { font-size: 4.4rem; max-width: 15ch; }
-  #app > .tag { font-size: 1.45rem; max-width: 34ch; }
-  #app > .lede { font-size: 1.15rem; max-width: 50ch; }
+  .hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 36px; align-items: start; }
+  .hero-main h1 { font-size: 4.4rem; max-width: 15ch; }
+  .hero-main .tag { font-size: 1.45rem; max-width: 34ch; }
+  .hero-main .lede { font-size: 1.15rem; max-width: 50ch; }
+  .hero .find { margin-top: 16px; align-self: start; }
   .search, .chips, .grid, .sec { clear: both; }
-  .findrow { grid-template-columns: 1fr 1fr; gap: 16px; margin: 28px 0 16px; }
-  .findrow .find { height: 100%; }
   .findside .chips { margin: 14px 0 0; padding: 2px 2px 6px; flex-wrap: wrap; overflow: visible; }
+  #list > .sec:first-child { margin-top: 18px; }
   .path { padding-left: 0; }
   .path::before { left: 50%; margin-left: -1px; }
   .ph { justify-content: center; margin: 36px auto 18px; background: var(--bg); width: max-content; padding: 6px 14px; border: 1px solid var(--line); border-radius: 99px; }
