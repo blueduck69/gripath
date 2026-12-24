@@ -604,11 +604,13 @@ textarea.search { resize: vertical; margin-bottom: 10px; }
 @media (min-width: 900px) {
   main { padding: 0 28px 120px; }
   .chips { margin: 16px 0 0; padding: 2px 2px 6px; }
-  .hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 36px; align-items: start; }
+  .hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); grid-template-areas: "head find" "search search"; gap: 24px 36px; align-items: start; }
+  .hero-main { grid-area: head; }
   .hero-main h1 { font-size: 4.4rem; max-width: 15ch; }
   .hero-main .tag { font-size: 1.45rem; max-width: 34ch; }
   .hero-main .lede { font-size: 1.15rem; max-width: 50ch; }
-  .hero .find { margin-top: 16px; align-self: start; }
+  .hero .find { grid-area: find; margin-top: 56px; align-self: start; }
+  .hero .findside { grid-area: search; margin-top: 0; }
   .search, .chips, .grid, .sec { clear: both; }
   .findside .chips { margin: 14px 0 0; padding: 2px 2px 6px; flex-wrap: wrap; overflow: visible; }
   #list > .sec:first-child { margin-top: 18px; }
