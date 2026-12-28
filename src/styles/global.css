@@ -575,6 +575,11 @@ textarea.search { resize: vertical; margin-bottom: 10px; }
 .bimg { display: block; width: 100%; max-width: 420px; height: auto; margin: 12px auto; border-radius: 16px; box-shadow: 0 12px 40px rgba(4, 24, 20, .5), 0 0 0 1px rgba(232, 182, 74, .3); }
 .brow { display: flex; gap: 10px; }
 .brow .opt { margin: 0; flex: 1; text-align: center; }
+.bfl { display: block; text-align: left; font-size: .74rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #f6de96; margin: 12px 2px 7px; }
+.bhint { text-align: left; font-size: .83rem; margin: 2px 2px 12px; color: #a9c6ba; }
+.bhint.ok { color: #8ff2cd; }
+.bhint.warn { color: #ffd9b0; }
+.opt.off { opacity: .42; cursor: not-allowed; box-shadow: none; }
 
 /* ---------- Small helpers ---------- */
 .tipw { position: relative; display: inline-block; margin-left: 6px; vertical-align: middle; }
