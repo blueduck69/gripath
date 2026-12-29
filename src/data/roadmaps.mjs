@@ -51,7 +51,7 @@ export function loadSource() {
     encodeURIComponent,
   };
   sandbox.globalThis = sandbox;
-  vm.runInNewContext(icons + "\n" + code + "\n;__out={R:R,HD:HD,SAL:SAL,X:X};", sandbox, { timeout: 5000 });
+  vm.runInNewContext(icons + "\n" + code + "\n;__out={R:R,HD:HD,SAL:SAL,X:X,LV:LEVEL};", sandbox, { timeout: 5000 });
   return sandbox.__out;
 }
 
@@ -174,7 +174,7 @@ function norm(s) {
 }
 
 export function buildCompareData() {
-  const { R, HD, SAL } = loadSource();
+  const { R, HD, SAL, LV } = loadSource();
   const roadmaps = R.map((r) => {
     const topics = [];
     r[5].forEach((p) => p[1].forEach((t) => topics.push({ phase: p[0], name: t })));
@@ -193,6 +193,7 @@ export function buildCompareData() {
       id: r[0],
       name: r[1],
       kind: r[2] === "r" ? "Role" : "Skill",
+      level: (LV && LV[r[0]]) || (r[2] === "r" ? "Intermediate" : "Beginner"),
       time: r[3],
       desc: r[4],
       cat: typeof r[6] === "string" ? r[6] : "",
