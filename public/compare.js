@@ -86,7 +86,7 @@
     }
     return (
       '<article class="cmp-col">' +
-        '<div class="cmp-colhead"><span class="chip">' + esc(rm.kind) + "</span>" + (rm.level ? '<span class="chip lvlchip">' + esc(rm.level) + "</span>" : "") + "<h2><a href=\"/#" + esc(rm.id) + '">' + esc(rm.name) + "</a></h2><p class=\"cmp-desc\">" + esc(rm.desc) + "</p></div>" +
+        '<div class="cmp-colhead"><span class="chip">' + esc(rm.kind) + "</span>" + (rm.level ? '<span class="chip lvlchip lvl-' + esc(rm.level).toLowerCase() + '">' + esc(rm.level) + "</span>" : "") + "<h2><a href=\"/#" + esc(rm.id) + '">' + esc(rm.name) + "</a></h2><p class=\"cmp-desc\">" + esc(rm.desc) + "</p></div>" +
         '<dl class="cmp-stats">' +
           '<div class="cmp-stat"><dt>Median salary</dt><dd>' + pay + "</dd></div>" +
           '<div class="cmp-stat"><dt>Jobs &amp; demand</dt><dd>' + hir + "</dd></div>" +
