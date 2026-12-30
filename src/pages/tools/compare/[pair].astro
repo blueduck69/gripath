@@ -20,7 +20,7 @@ if (first) {
 }
 const page = GPC.pairPage(D, idA, idB, "USD");
 if (!page) throw new Error("Unknown comparison pair: " + pair);
-const canonical = `https://gripath-6u19e8.freebuff.site/tools/compare/${pair}`;
+const canonical = `https://gripath.freebuff.site/tools/compare/${pair}`;
 const jsonld = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "FAQPage",

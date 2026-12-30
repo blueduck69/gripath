@@ -202,7 +202,7 @@ export function buildCompareData() {
       core: core,
       fit: FIT[r[0]] || [about[1] || "You want to build practical skills in this path"],
       hiring: hiring ? { source: hiring.s, skills: hiring.t, note: hiring.n } : null,
-      salary: salary ? { pay: salary.p, label: salary.l || "median salary", title: salary.t, allRoles: !!salary.a } : null,
+      salary: salary ? { pay: salary.p, label: salary.l || "median salary", title: salary.t, allRoles: !!salary.a, bls: salary.b === "bls" } : null,
       jobs: jobs,
     };
   });

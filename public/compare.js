@@ -69,20 +69,20 @@
   function colHTML(D, rm, side, m, cur) {
     var s = rm.salary, h = rm.hiring, jobs = rm.jobs, b = badge(jobs);
     var pay = s
-      ? '<b class="cmp-pay" data-p="' + esc(s.pay) + '">' + esc(fm(s.pay, cur)) + "</b><small>" + esc(s.label) + "*</small>"
-      : '<b class="cmp-na">Not tracked yet</b><small>salary data for this path</small>';
+      ? '<b class="cmp-pay" data-p="' + esc(s.pay) + '">' + esc(fm(s.pay, cur)) + "</b><small>" + esc(s.label) + (s.bls ? " · BLS 2025" : "") + "*</small>"
+      : '<b class="cmp-na">No sourced data yet</b><small>salary data for this path</small>';
     var hir = "";
     if (h || s) {
       hir += (jobs != null && isFinite(+jobs) && +jobs > 0)
         ? '<div class="cmp-jobs"><b>' + num(jobs) + "</b> jobs available*" + (b ? ' <span class="cmp-badge ' + b.cls + '">' + b.text + "</span>" : "") + "</div>"
-        : '<div class="cmp-jobs"><span class="cmp-na">Job count not tracked yet</span><small>No live count for this path</small></div>';
+        : '<div class="cmp-jobs"><span class="cmp-na">No sourced job count yet</span><small>No live count for this path</small></div>';
       if (h && h.skills && h.skills.length) {
         hir += '<div class="cmp-ask">' + h.skills.slice(0, 5).map(function (x) {
           return '<span class="cmp-askchip">' + esc(x[0]) + (x[1] ? " " + esc(x[1]) : "") + "</span>";
         }).join("") + "</div><p class=\"cmp-src\">Top skills asked for in job postings</p>";
       }
     } else {
-      hir = '<span class="cmp-na">No hiring data yet</span><small>Gripath tracks postings for role paths</small>';
+      hir = '<span class="cmp-na">No sourced hiring data yet</span><small>Gripath adds numbers only from real sources</small>';
     }
     return (
       '<article class="cmp-col">' +
@@ -105,13 +105,13 @@
     if (pa && pb) {
       if (pa === pb) out.push({
         q: "Which pays more: " + A.name + " or " + B.name + "?",
-        a: "Both paths show the same tracked US pay figure: " + A.salary.pay + " (" + A.salary.label + ") for " + A.name + " and " + B.salary.pay + " for " + B.name + ". Pay comes only from postings that state a salary."
+        a: "Both paths show the same US pay figure: " + A.salary.pay + " (" + A.salary.label + ") for " + A.name + " and " + B.salary.pay + " for " + B.name + ". Each roadmap page lists the source of its pay figure."
       });
       else {
         var hi = pa > pb ? A : B, lo = pa > pb ? B : A;
         out.push({
           q: "Which pays more: " + A.name + " or " + B.name + "?",
-          a: hi.name + " shows the higher US pay in tracked postings: " + hi.salary.pay + " (" + hi.salary.label + ") vs " + lo.salary.pay + " for " + lo.name + ". Figures come only from postings that state pay."
+          a: hi.name + " shows the higher US pay figure: " + hi.salary.pay + " (" + hi.salary.label + ") vs " + lo.salary.pay + " for " + lo.name + ". Each roadmap page lists the source of its pay figure."
         });
       }
     } else {
@@ -119,7 +119,7 @@
       out.push({
         q: "Which pays more: " + A.name + " or " + B.name + "?",
         a: have
-          ? "Gripath does not track salary data for " + (have === A ? B : A).name + " yet. " + have.name + " shows " + have.salary.pay + " as " + have.salary.label + " in US job postings."
+          ? "Gripath does not track salary data for " + (have === A ? B : A).name + " yet. " + have.name + " shows " + have.salary.pay + " as " + have.salary.label + " (US pay; the roadmap page lists its source)."
           : "Gripath does not have salary data for " + A.name + " or " + B.name + " yet. Check each roadmap page for hiring data."
       });
     }
@@ -196,7 +196,7 @@
       return '<details class="cmp-q"><summary>' + esc(f.q) + "</summary><p>" + esc(f.a) + "</p></details>";
     }).join("") + "</section>";
     h += '<section class="cmp-end"><h2>Ready to pick a path?</h2><p>Track your progress for free. It saves on this device.</p><div class="cmp-ctarow"><a class="cmp-cta" href="/#' + esc(A.id) + '">Start ' + esc(A.name) + ' roadmap' + ic('arrowRight') + '</a><a class="cmp-cta alt" href="/#' + esc(B.id) + '">Start ' + esc(B.name) + ' roadmap' + ic('arrowRight') + '</a></div><p class="cmp-more"><a href="/tools/compare">Compare another pair' + ic('arrowRight') + '</a> · <a href="/#tools">See all free tools</a></p></section>';
-    h += '<p class="cmp-footnote">*Job counts and pay come from Gripath\'s tracked job postings (Scoutify, Nov 2026, and other 2026 sources listed on each roadmap). Pay is US pay from postings that state it. For Software Engineer roles the count covers frontend, backend and full stack together. See each roadmap for its full source.</p>';
+    h += '<p class="cmp-footnote">*Job counts and most pay figures come from Gripath\'s tracked job postings (Scoutify, Nov 2026, and other 2026 sources listed on each roadmap). Pay is US pay from postings that state it. Figures marked BLS 2025 are median US annual pay from O*NET OnLine using BLS wage data. For Software Engineer roles the count covers frontend, backend and full stack together. See each roadmap for its full source.</p>';
     return { title: h1 + " · Gripath", desc: desc, h1: h1, html: h, faq: faq };
   }
 
@@ -254,7 +254,7 @@
     var md = document.querySelector('meta[name="description"]');
     if (md) md.setAttribute("content", page.desc);
     var can = document.querySelector('link[rel="canonical"]');
-    if (can) can.setAttribute("href", "/tools/compare/" + a + "-vs-" + b);
+    if (can) can.setAttribute("href", "https://gripath.freebuff.site/tools/compare/" + a + "-vs-" + b);
     return true;
   }
 

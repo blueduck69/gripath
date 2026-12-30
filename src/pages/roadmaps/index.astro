@@ -1,0 +1,59 @@
+---
+import Roadmap from "../../layouts/Roadmap.astro";
+import { loadSource } from "../../data/roadmaps.mjs";
+
+const src = loadSource();
+const R = src.R;
+const CATS = [
+  ["ai", "AI & Data"],
+  ["web", "Web & Mobile"],
+  ["infra", "Infra & Security"],
+  ["design", "Design"],
+  ["lang", "Languages"],
+  ["biz", "Product & Career"],
+];
+const groups = CATS.map(([k, label]) => ({
+  label,
+  items: R.filter((r) => r[6] === k).sort((a, b) => a[1].localeCompare(b[1])),
+})).filter((g) => g.items.length);
+const other = R.filter((r) => !CATS.some(([k]) => k === r[6]));
+if (other.length) groups.push({ label: "More", items: other });
+
+const title = "All Roadmap Pages · Gripath";
+const description = "Read every Gripath roadmap as a plain page: phases, topics, time to learn and sourced hiring notes. Then open the interactive roadmap to track progress.";
+const canonical = "https://gripath.freebuff.site/roadmaps/";
+const jsonld = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  name: title,
+  description,
+  url: canonical,
+  isPartOf: { "@type": "WebSite", name: "Gripath", url: "https://gripath.freebuff.site/" },
+});
+---
+
+<Roadmap title={title} description={description} canonical={canonical} jsonld={jsonld}>
+  <nav class="detailnav" aria-label="Page navigation">
+    <a class="backlink" href="/"><span>Back</span></a>
+    <a class="homelink" href="/">Home</a>
+  </nav>
+  <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <span>Roadmaps</span></nav>
+  <header class="cmp-head">
+    <h1>All roadmap pages</h1>
+    <p>Read every Gripath roadmap as a plain page: phases, topics, time to learn and sourced hiring notes. Then open the interactive roadmap to track progress.</p>
+  </header>
+  {groups.map((g) => (
+    <section class="rmgroup">
+      <h2 class="sec">{g.label} <small>{g.items.length} roadmaps</small></h2>
+      <div class="cmp-pop">
+        {g.items.map((r) => (
+          <a class="cmp-popcard" href={`/roadmaps/${r[0]}/`}>
+            <b>{r[1]}</b>
+            <span>{r[4]}</span>
+            <span class="cmp-popgo">Open roadmap page →</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  ))}
+</Roadmap>

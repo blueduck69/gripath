@@ -1,0 +1,120 @@
+---
+import Roadmap from "../../layouts/Roadmap.astro";
+import { loadSource } from "../../data/roadmaps.mjs";
+
+const src = loadSource();
+const R = src.R;
+const HD = src.HD;
+const SAL = src.SAL;
+const LV = src.LV;
+
+export function getStaticPaths() {
+  return loadSource().R.map((r) => ({ params: { id: r[0] }, props: { rmId: r[0] } }));
+}
+
+const { rmId } = Astro.props;
+const rm = R.find((r) => r[0] === rmId);
+if (!rm) throw new Error("Unknown roadmap: " + rmId);
+
+const id = rm[0];
+const name = rm[1];
+const kind = rm[2] === "r" ? "Role" : "Skill";
+const time = rm[3];
+const desc = rm[4];
+const phases = rm[5];
+const about = String(rm[7] || "").split("||");
+const level = (LV && LV[id]) || (rm[2] === "r" ? "Intermediate" : "Beginner");
+const hd = HD[id];
+const sal = SAL[id];
+const jobs = (sal && sal.n) || null;
+const hasData = !!(hd || sal || jobs);
+
+const e = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const title = `${name} Roadmap: Topics, Time to Learn${sal ? " & Salary" : ""} · Gripath`;
+const description = `${desc} ${phases.length} phases, ${phases.reduce((n, p) => n + p[1].length, 0)} topics, about ${time}. Free roadmap with progress tracking.`;
+const canonical = `https://gripath.freebuff.site/roadmaps/${id}/`;
+const jsonld = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  name: `${name} Roadmap`,
+  description,
+  url: canonical,
+  educationalLevel: level,
+  learningResourceType: "Roadmap",
+  isAccessibleForFree: true,
+  inLanguage: "en",
+  isPartOf: { "@type": "WebSite", name: "Gripath", url: "https://gripath.freebuff.site/" },
+});
+const totalTopics = phases.reduce((n, p) => n + p[1].length, 0);
+---
+
+<Roadmap title={title} description={description} canonical={canonical} jsonld={jsonld}>
+  <nav class="detailnav" aria-label="Page navigation">
+    <a class="backlink" href="/roadmaps/"><span>All roadmap pages</span></a>
+    <a class="homelink" href={`/#${id}`}>Open the interactive roadmap</a>
+  </nav>
+  <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/roadmaps/">Roadmaps</a> / <span>{name}</span></nav>
+  <header class="cmp-head">
+    <h1>{name} Roadmap</h1>
+    <p>{desc}</p>
+  </header>
+  <div class="rmmeta">
+    <span class="chip">{kind}</span>
+    <span class={`chip lvlchip lvl-${String(level).toLowerCase()}`}>{level}</span>
+    <span class="chip cadence">{time}</span>
+    <span class="chip">{totalTopics} topics</span>
+    <span class="chip">{phases.length} phases</span>
+  </div>
+
+  {sal && (
+    <section class="intro rmsec">
+      <h2>Salary and jobs</h2>
+      <p><b>{sal.p} {sal.l || "median salary"}*</b>{sal.n && <> &bull; <b>{sal.n} jobs available*</b></>}</p>
+      <p class="fine">*{sal.f || `US job postings counted 17 Nov 2026 by Scoutify for ${sal.t || name}.`}. {sal.b === "bls" ? "This is BLS wage data, not a job posting count." : "Pay comes only from postings that state it."} Pay is in USD.</p>
+    </section>
+  )}
+
+  {hd && (
+    <section class="intro rmsec">
+      <h2>What employers ask for</h2>
+      <div class="hchips">{hd.t.map((x) => <span class="chip">{x[0]}{x[1] ? ` ${x[1]}` : ""}</span>)}</div>
+      <p>{hd.n}</p>
+      <p class="fine">Source: {hd.s}.</p>
+    </section>
+  )}
+
+  {!hasData && (
+    <section class="intro rmsec note">
+      <h2>Hiring and salary data</h2>
+      <p>No sourced employer or salary data yet for this roadmap. Gripath adds numbers only from real sources, so this page shows none. Use the topics below and the free tools to plan your learning.</p>
+    </section>
+  )}
+
+  <section class="intro rmsec">
+    <h2>Introduction</h2>
+    <h4>What is it?</h4>
+    <p>{about[0]}</p>
+    <h4>What you’ll do</h4>
+    <p>{about[1]}</p>
+  </section>
+
+  <section class="rmpath">
+    <h2 class="sec">Topics by phase</h2>
+    {phases.map((p, i) => (
+      <div class="rmphase">
+        <h3><span class="rmnum">{i + 1}</span>{p[0]}</h3>
+        <ul>{p[1].map((t) => <li>{t}</li>)}</ul>
+      </div>
+    ))}
+  </section>
+
+  <section class="cmp-end rmend">
+    <h2>Track your progress</h2>
+    <p>Mark topics as in progress or done. Your progress saves on this device, free and without an account.</p>
+    <div class="cmp-ctarow">
+      <a class="cmp-cta" href={`/#${id}`}>Open the {name} roadmap</a>
+      <a class="cmp-cta alt" href="/#tools">See all free tools</a>
+    </div>
+    <p class="cmp-more"><a href="/roadmaps/">Browse all roadmap pages</a> · <a href="/tools/compare">Compare two roadmaps</a></p>
+  </section>
+</Roadmap>

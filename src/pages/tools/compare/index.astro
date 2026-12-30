@@ -33,10 +33,19 @@ const cards = popular.map(([a, b]) => {
 
 const title = `Role & Skill Comparison: Compare Any Two Roadmaps (${D.year}) · Gripath`;
 const description = `Compare any two Gripath roadmaps side by side: median salary, open jobs, time to learn, shared skills and who each path fits best. Free, no sign-up.`;
-const canonical = "https://gripath-6u19e8.freebuff.site/tools/compare";
+const canonical = "https://gripath.freebuff.site/tools/compare";
+const jsonld = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "Role & Skill Comparison",
+  url: canonical,
+  applicationCategory: "EducationalApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+});
 ---
 
-<Compare title={title} description={description} canonical={canonical}>
+<Compare title={title} description={description} canonical={canonical} jsonld={jsonld}>
   <div id="cmpHub">
     <nav class="detailnav" aria-label="Page navigation">
       <a class="backlink" href="/" data-back rel="prev"><Fragment set:html={arrowLeft} /><span>Back</span></a>

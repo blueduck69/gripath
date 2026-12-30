@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /leaderboard
+
+Sitemap: https://gripath.freebuff.site/sitemap.xml
