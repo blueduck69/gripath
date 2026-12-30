@@ -194,6 +194,13 @@ h1 { font-size: clamp(2.05rem, 8vw, 3.9rem); font-weight: 800; letter-spacing: -
 .search:focus { outline: none; border-color: var(--accent); box-shadow: var(--ring); }
 .search:focus-visible, textarea.search:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 textarea.search { resize: vertical; margin-bottom: 10px; }
+.searchbox { position: relative; margin-bottom: 8px; }
+.searchbox .search { margin-bottom: 0; padding-left: 48px; padding-right: 14px; min-height: 52px; }
+.searchico { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; display: flex; color: var(--muted); pointer-events: none; }
+.searchico svg { width: 100%; height: 100%; }
+.searchbox:focus-within .searchico { color: var(--accent); }
+#results { scroll-margin-top: 14px; }
+#results:focus { outline: none; }
 
 .sec { font-size: 1.25rem; margin: 32px 0 14px; display: flex; align-items: baseline; gap: 8px; }
 .sec small { font: 500 .88rem var(--ff-body); color: var(--muted); letter-spacing: 0; }
@@ -346,7 +353,7 @@ textarea.search { resize: vertical; margin-bottom: 10px; }
 .hero-main { min-width: 0; }
 .hero .find { margin-top: 26px; }
 .findside { min-width: 0; display: flex; flex-direction: column; justify-content: center; margin-top: 4px; }
-.findside .search { margin-bottom: 8px; }
+.findside .searchbox { margin-bottom: 8px; }
 #list > .sec:first-child { margin-top: 22px; }
 .find .cardgo { margin-top: 12px; }
 :root[data-theme="dark"] .find .cardgo { color: #34D399; }
@@ -374,10 +381,10 @@ textarea.search { resize: vertical; margin-bottom: 10px; }
 .qm { margin: 6px auto 4px; }
 .mascot .pup { transition: transform .12s linear; }
 .mascot .eye { transform-box: fill-box; transform-origin: 50% 50%; animation: m-blink 5.4s infinite; }
-.mascot .sprout { transform-box: fill-box; transform-origin: 50% 100%; animation: m-sway 3.2s ease-in-out infinite; }
+.mascot .sprout { transform-box: fill-box; transform-origin: 15% 35%; animation: m-sway 3.2s ease-in-out infinite; }
 .mascot .arm { transform-box: view-box; }
-.mascot .arm-l { transform-origin: 22px 55px; }
-.mascot .arm-r { transform-origin: 74px 55px; }
+.mascot .arm-l { transform-origin: 22px 61px; }
+.mascot .arm-r { transform-origin: 74px 61px; }
 .mascot .mo { display: none; }
 .mascot .mo-smile { display: block; }
 .mascot:is([data-mood="happy"], [data-mood="hop"], [data-mood="cheer"], [data-mood="nod"]) .mo-smile { display: none; }
@@ -432,6 +439,40 @@ textarea.search { resize: vertical; margin-bottom: 10px; }
 @keyframes m-arml { 0%, 100% { transform: rotate(0); } 25%, 75% { transform: rotate(108deg); } 50% { transform: rotate(128deg); } }
 @keyframes m-armr { 0%, 100% { transform: rotate(0); } 25%, 75% { transform: rotate(-108deg); } 50% { transform: rotate(-128deg); } }
 @keyframes m-wavearm { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-125deg); } }
+
+/* Gentle quiz suggestion shown after idle browsing on the home page. */
+.nudge {
+  position: fixed;
+  right: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(370px, calc(100vw - 24px));
+  padding: 14px 40px 14px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: var(--shadow-lg);
+  transform: translateY(18px);
+  opacity: 0;
+  transition: transform .32s cubic-bezier(.2, .9, .3, 1.15), opacity .25s;
+}
+.nudge.on { transform: none; opacity: 1; }
+.nudge-av { flex: none; width: 58px; height: 58px; border-radius: 18px; background: var(--soft); display: grid; place-items: center; overflow: hidden; }
+.nudge-av .mascot { width: 54px; height: 54px; filter: none; }
+.nudge-tx { min-width: 0; }
+.nudge-tx b { display: block; font: 700 1rem/1.2 var(--ff-display); letter-spacing: -.01em; }
+.nudge-tx p { margin: 3px 0 9px; font-size: .84rem; line-height: 1.35; color: var(--muted); }
+.nudge-cta { display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 99px; padding: 8px 14px; background: var(--cta); color: var(--cta-ink); font-weight: 700; font-size: .85rem; box-shadow: var(--cta-shadow); }
+.nudge-cta .ico { width: 1em; height: 1em; }
+.nudge-x { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; border: 0; background: var(--surface-2); color: var(--muted); padding: 0; }
+.nudge-x:hover { color: var(--ink); }
+.nudge-x .ico { width: 15px; height: 15px; }
+@media (max-width: 640px) {
+  .nudge { left: 12px; right: 12px; width: auto; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+}
 
 /* ---------- Roadmap page ---------- */
 .hd { max-width: 800px; margin: 0 auto 6px; }
@@ -771,6 +812,7 @@ textarea.search { resize: vertical; margin-bottom: 10px; }
 @media (prefers-reduced-motion: reduce) {
   #sh, .bar i, .card, .node, .opt, .res { transition: none; }
   .mascot, .mascot .eye, .mascot .sprout, .mascot .arm { animation: none !important; }
+  .nudge { transition: none; transform: none; }
 }
 
 /* ---------- Role & Skill Comparison tool ---------- */
