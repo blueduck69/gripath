@@ -69,7 +69,7 @@
   function colHTML(D, rm, side, m, cur) {
     var s = rm.salary, h = rm.hiring, jobs = rm.jobs, b = badge(jobs);
     var pay = s
-      ? '<b class="cmp-pay" data-p="' + esc(s.pay) + '">' + esc(fm(s.pay, cur)) + "</b><small>" + esc(s.label) + (s.bls ? " · BLS 2025" : "") + "*</small>"
+      ? '<b class="cmp-pay" data-p="' + esc(s.pay) + '">' + esc(fm(s.pay, cur)) + "</b><small>" + esc(s.label) + (s.bls ? " · " + (s.sourceUrl ? '<a class="cmp-srclink" href="' + esc(s.sourceUrl) + '" target="_blank" rel="noopener noreferrer">BLS 2025</a>' : "BLS 2025") : "") + "*</small>"
       : '<b class="cmp-na">No sourced data yet</b><small>salary data for this path</small>';
     var hir = "";
     if (h || s) {
@@ -196,7 +196,7 @@
       return '<details class="cmp-q"><summary>' + esc(f.q) + "</summary><p>" + esc(f.a) + "</p></details>";
     }).join("") + "</section>";
     h += '<section class="cmp-end"><h2>Ready to pick a path?</h2><p>Track your progress for free. It saves on this device.</p><div class="cmp-ctarow"><a class="cmp-cta" href="/#' + esc(A.id) + '">Start ' + esc(A.name) + ' roadmap' + ic('arrowRight') + '</a><a class="cmp-cta alt" href="/#' + esc(B.id) + '">Start ' + esc(B.name) + ' roadmap' + ic('arrowRight') + '</a></div><p class="cmp-more"><a href="/tools/compare">Compare another pair' + ic('arrowRight') + '</a> · <a href="/#tools">See all free tools</a></p></section>';
-    h += '<p class="cmp-footnote">*Job counts and most pay figures come from Gripath\'s tracked job postings (Scoutify, Nov 2026, and other 2026 sources listed on each roadmap). Pay is US pay from postings that state it. Figures marked BLS 2025 are median US annual pay from O*NET OnLine using BLS wage data. For Software Engineer roles the count covers frontend, backend and full stack together. See each roadmap for its full source.</p>';
+    h += '<p class="cmp-footnote">*Job counts and most pay figures come from Gripath\'s tracked job postings (Scoutify, Nov 2026, and other 2026 sources listed on each roadmap). Pay is US pay from postings that state it. Figures marked BLS 2025 are median US annual pay from O*NET OnLine using BLS wage data, checked 1 Jan 2027. For Software Engineer roles the count covers frontend, backend and full stack together. See each roadmap for its full source.</p>';
     return { title: h1 + " · Gripath", desc: desc, h1: h1, html: h, faq: faq };
   }
 

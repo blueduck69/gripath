@@ -51,7 +51,7 @@ export function loadSource() {
     encodeURIComponent,
   };
   sandbox.globalThis = sandbox;
-  vm.runInNewContext(icons + "\n" + code + "\n;__out={R:R,HD:HD,SAL:SAL,X:X,LV:LEVEL};", sandbox, { timeout: 5000 });
+  vm.runInNewContext(icons + "\n" + code + "\n;__out={R:R,HD:HD,SAL:SAL,X:X,LV:LEVEL,NEXT:NEXT};", sandbox, { timeout: 5000 });
   return sandbox.__out;
 }
 
@@ -173,6 +173,105 @@ function norm(s) {
   return String(s).toLowerCase().replace(/\s+/g, " ").trim();
 }
 
+function coreKeys(rm) {
+  const out = [];
+  const seen = {};
+  rm[5].forEach((phase) => {
+    if (phase[0] === "Interview practice" || phase[0] === "What hiring teams add") return;
+    phase[1].forEach((t) => {
+      const k = norm(t);
+      if (!seen[k]) { seen[k] = 1; out.push(k); }
+    });
+  });
+  return out;
+}
+
+const NAME_STOP = new Set(["developer", "development", "engineer", "engineering", "design", "designer", "analyst", "manager", "product", "technical", "software", "system", "cloud", "mobile", "learning", "data", "science", "scientist"]);
+function searchText(rm) {
+  const parts = [rm[1], rm[4], rm[7] || ""];
+  rm[5].forEach((p) => p[1].forEach((t) => parts.push(t)));
+  return parts.join(" ").toLowerCase();
+}
+function mentioned(name, text) {
+  const n = String(name || "").toLowerCase();
+  if (n.length < 2) return false;
+  return new RegExp("(^|[^a-z0-9+#])" + n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "($|[^a-z0-9+#])").test(text);
+}
+function nameTokens(rm) {
+  return (rm[1] + " " + rm[0].replace(/-/g, " ")).toLowerCase().split(/\s+/).filter((t) => t.length >= 4 && !NAME_STOP.has(t));
+}
+
+// Rank other roadmaps by shared core topics, field and path type, plus mutual name mentions.
+export function similarRoadmaps(R, id, limit = 4, LV = {}, NEXT = {}) {
+  const rm = R.find((r) => r[0] === id);
+  if (!rm) return [];
+  const pick = (r, shared, score) => ({
+    id: r[0], name: r[1], kind: r[2] === "r" ? "Role" : "Skill", time: r[3], desc: r[4],
+    cat: typeof r[6] === "string" ? r[6] : "", shared, score,
+  });
+  if (Array.isArray(NEXT[id]) && NEXT[id].length) {
+    const mineCur = coreKeys(rm);
+    const curSet = {};
+    mineCur.forEach((k) => { curSet[k] = 1; });
+    const outCur = [];
+    NEXT[id].forEach((k) => {
+      if (k === id || outCur.some((x) => x[0] === k)) return;
+      const r = R.find((x) => x[0] === k);
+      if (!r) return;
+      let shared = 0;
+      coreKeys(r).forEach((t) => { if (curSet[t]) shared++; });
+      outCur.push([k, pick(r, shared, 999 - outCur.length)]);
+    });
+    return outCur.slice(0, limit).map((x) => x[1]);
+  }
+  const lvRank = { Beginner: 0, Intermediate: 1, Advanced: 2 };
+  const lvl = (r) => lvRank[LV[r[0]] || (r[2] === "r" ? "Intermediate" : "Beginner")] ?? 1;
+  const curLv = lvl(rm);
+  const mine = coreKeys(rm);
+  const mySet = {};
+  mine.forEach((k) => { mySet[k] = 1; });
+  const aText = searchText(rm);
+  const aTok = nameTokens(rm);
+  const out = [];
+  R.forEach((r) => {
+    if (r[0] === id) return;
+    const other = coreKeys(r);
+    let shared = 0;
+    other.forEach((k) => { if (mySet[k]) shared++; });
+    if (!shared && r[6] !== rm[6]) return;
+    const bText = searchText(r);
+    let bonus = 0;
+    if (mentioned(r[1], aText)) bonus += 3;
+    if (mentioned(rm[1], bText)) bonus += 3;
+    if (!bonus) {
+      let tok = 0;
+      aTok.forEach((t) => { if (bText.indexOf(t) > -1) tok++; });
+      nameTokens(r).forEach((t) => { if (aText.indexOf(t) > -1) tok++; });
+      bonus = Math.min(4, tok * 2);
+    }
+    const lvAdj = lvl(r) > curLv ? 0.6 : lvl(r) < curLv ? -1.5 : 0;
+    const score = shared * 2 + (r[6] === rm[6] ? 1.5 : 0) + (r[2] === rm[2] ? 0.75 : 0) + bonus + lvAdj;
+    out.push({ r, shared, score });
+  });
+  out.sort((a, b) => b.score - a.score || b.shared - a.shared || a.r[1].length - b.r[1].length || (a.r[1] < b.r[1] ? -1 : a.r[1] > b.r[1] ? 1 : 0));
+  return out.slice(0, limit).map((x) => ({
+    id: x.r[0],
+    name: x.r[1],
+    kind: x.r[2] === "r" ? "Role" : "Skill",
+    time: x.r[3],
+    desc: x.r[4],
+    cat: typeof x.r[6] === "string" ? x.r[6] : "",
+    shared: x.shared,
+    score: x.score,
+  }));
+}
+
+export function blsSourceUrl(s) {
+  if (!s || s.b !== "bls" || !s.f) return "";
+  const m = String(s.f).match(/O\*NET-SOC ([0-9.-]+)/);
+  return m ? "https://www.onetonline.org/link/summary/" + m[1] : "";
+}
+
 export function buildCompareData() {
   const { R, HD, SAL, LV } = loadSource();
   const roadmaps = R.map((r) => {
@@ -202,7 +301,7 @@ export function buildCompareData() {
       core: core,
       fit: FIT[r[0]] || [about[1] || "You want to build practical skills in this path"],
       hiring: hiring ? { source: hiring.s, skills: hiring.t, note: hiring.n } : null,
-      salary: salary ? { pay: salary.p, label: salary.l || "median salary", title: salary.t, allRoles: !!salary.a, bls: salary.b === "bls" } : null,
+      salary: salary ? { pay: salary.p, label: salary.l || "median salary", title: salary.t, allRoles: !!salary.a, bls: salary.b === "bls", sourceUrl: blsSourceUrl(salary), checked: salary.b === "bls" ? "1 Jan 2027" : "" } : null,
       jobs: jobs,
     };
   });

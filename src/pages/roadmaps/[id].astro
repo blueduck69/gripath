@@ -1,12 +1,14 @@
 ---
 import Roadmap from "../../layouts/Roadmap.astro";
-import { loadSource } from "../../data/roadmaps.mjs";
+import { loadSource, similarRoadmaps, blsSourceUrl } from "../../data/roadmaps.mjs";
+import { POPULAR } from "../../data/roadmaps.mjs";
 
 const src = loadSource();
 const R = src.R;
 const HD = src.HD;
 const SAL = src.SAL;
 const LV = src.LV;
+const NEXT = src.NEXT;
 
 export function getStaticPaths() {
   return loadSource().R.map((r) => ({ params: { id: r[0] }, props: { rmId: r[0] } }));
@@ -46,6 +48,18 @@ const jsonld = JSON.stringify({
   isPartOf: { "@type": "WebSite", name: "Gripath", url: "https://gripath.freebuff.site/" },
 });
 const totalTopics = phases.reduce((n, p) => n + p[1].length, 0);
+const sim = similarRoadmaps(R, id, 4, LV, NEXT);
+const CAT_LABEL = { ai: "AI & Data", web: "Web & Mobile", infra: "Infra & Security", design: "Design", lang: "Languages", biz: "Product & Career" };
+const pair = POPULAR.find(([a, b]) => a === id || b === id);
+let cmpId = sim.length ? sim[0].id : "";
+let cmpName = sim.length ? sim[0].name : "";
+let compareHref = cmpId ? `/tools/compare?a=${id}&b=${cmpId}` : "/tools/compare";
+if (pair) {
+  const other = pair[0] === id ? pair[1] : pair[0];
+  const orm = R.find((r) => r[0] === other);
+  if (orm) { cmpId = other; cmpName = orm[1]; compareHref = `/tools/compare/${pair[0]}-vs-${pair[1]}`; }
+}
+const salarySource = blsSourceUrl(sal);
 ---
 
 <Roadmap title={title} description={description} canonical={canonical} jsonld={jsonld}>
@@ -70,7 +84,7 @@ const totalTopics = phases.reduce((n, p) => n + p[1].length, 0);
     <section class="intro rmsec">
       <h2>Salary and jobs</h2>
       <p><b>{sal.p} {sal.l || "median salary"}*</b>{sal.n && <> &bull; <b>{sal.n} jobs available*</b></>}</p>
-      <p class="fine">*{sal.f || `US job postings counted 17 Nov 2026 by Scoutify for ${sal.t || name}.`}. {sal.b === "bls" ? "This is BLS wage data, not a job posting count." : "Pay comes only from postings that state it."} Pay is in USD.</p>
+      <p class="fine">*{sal.f || `US job postings counted 17 Nov 2026 by Scoutify for ${sal.t || name}.`}. {sal.b === "bls" ? "This is BLS wage data, not a job posting count." : "Pay comes only from postings that state it."}{salarySource && <> <a href={salarySource} target="_blank" rel="noopener noreferrer">View source on O*NET OnLine</a>. Checked 1 Jan 2027.</>} Pay is in USD.</p>
     </section>
   )}
 
@@ -107,6 +121,25 @@ const totalTopics = phases.reduce((n, p) => n + p[1].length, 0);
       </div>
     ))}
   </section>
+
+  {sim.length > 0 && (
+    <section class="relsec">
+      <h2 class="sec">What to learn next <small>related roadmaps</small></h2>
+      <div class="relgrid">
+        {sim.map((s) => (
+          <a class="relcard" href={`/roadmaps/${s.id}/`}>
+            <span class="reltop"><b>{s.name}</b><span class="chip cadence">{s.time}</span></span>
+            <p>{s.desc}</p>
+            <span class="relmeta">{s.shared > 0 ? `${s.shared} shared core topic${s.shared === 1 ? "" : "s"}` : `Same field: ${CAT_LABEL[s.cat] || "Related"}`}</span>
+            <span class="relgo">View roadmap page →</span>
+          </a>
+        ))}
+      </div>
+      {cmpName && (
+        <p class="relcmp"><a class="relcmplink" href={compareHref}>Compare {name} with {cmpName} →</a></p>
+      )}
+    </section>
+  )}
 
   <section class="cmp-end rmend">
     <h2>Track your progress</h2>
